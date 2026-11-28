@@ -14,6 +14,7 @@ import {
   updateBrand as apiUpdateBrand,
   deleteBrand as apiDeleteBrand,
 } from '../api/products';
+import { resolveImageUrl } from '../api/imageUrl';
 
 const ProductContext = createContext();
 
@@ -25,12 +26,13 @@ export const DEFAULT_PRODUCT_IMAGE =
  */
 export const normalizeProduct = (p) => {
   if (!p) return null;
+  const rawImages = Array.isArray(p.images) ? p.images.map(resolveImageUrl) : [];
   const rawImage =
     p.mainImageUrl ||
     p.image ||
-    (Array.isArray(p.images) && p.images.find(Boolean)) ||
+    rawImages.find(Boolean) ||
     '';
-  const image = rawImage || DEFAULT_PRODUCT_IMAGE;
+  const image = resolveImageUrl(rawImage) || DEFAULT_PRODUCT_IMAGE;
   const category =
     p.categoryName ??
     (typeof p.category === 'object' ? p.category?.name : p.category) ??
@@ -48,6 +50,7 @@ export const normalizeProduct = (p) => {
   return {
     ...p,
     image,
+    ...(Array.isArray(p.images) ? { images: rawImages } : {}),
     category,
     subcategory,
     brand,

@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { uploadProductImage } from '../api/products';
+import { PRODUCT_IMAGE_PLACEHOLDER, resolveImageUrl } from '../api/imageUrl';
 import { getCustomers } from '../api/customers';
 import {
   DollarSign,
@@ -717,7 +718,7 @@ const ManagerDashboard = () => {
                   {topBestsellers.map(p => (
                     <tr key={p.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-750/30">
                       <td className="px-5 py-3">
-                        <img src={p.image} alt={p.name} className="w-10 h-10 object-cover rounded bg-gray-100" />
+                        <img src={resolveImageUrl(p.image)} alt={p.name} className="w-10 h-10 object-cover rounded bg-gray-100" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = PRODUCT_IMAGE_PLACEHOLDER; }} />
                       </td>
                       <td className="px-5 py-3 font-extrabold text-gray-900 dark:text-white text-base">{p.name}</td>
                       <td className="px-5 py-3 text-gray-450">{p.category}</td>
@@ -788,7 +789,7 @@ const ManagerDashboard = () => {
                     filteredProducts.map(p => (
                       <tr key={p.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-750/30">
                         <td className="px-5 py-4.5">
-                          <img src={p.image} alt={p.name} className="w-12 h-12 object-cover rounded bg-gray-150" />
+                          <img src={resolveImageUrl(p.image)} alt={p.name} className="w-12 h-12 object-cover rounded bg-gray-150" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = PRODUCT_IMAGE_PLACEHOLDER; }} />
                         </td>
                         <td className="px-5 py-4.5">
                           <span className="font-bold text-gray-900 dark:text-white block text-base">{p.name}</span>
@@ -864,7 +865,7 @@ const ManagerDashboard = () => {
                 <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Ảnh sản phẩm</label>
                 <div className="flex items-center gap-4">
                   {newProduct.image && (
-                    <img src={newProduct.image} alt="Preview" className="w-16 h-16 object-cover rounded-lg border border-gray-200" />
+                    <img src={resolveImageUrl(newProduct.image)} alt="Preview" className="w-16 h-16 object-cover rounded-lg border border-gray-200" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = PRODUCT_IMAGE_PLACEHOLDER; }} />
                   )}
                   <input
                     type="file"
@@ -2259,10 +2260,10 @@ const ManagerDashboard = () => {
                     <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Ảnh sản phẩm</label>
                     <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-4 text-center">
                       <img
-                        src={editingProduct.image || '/product-1.png'}
+                        src={resolveImageUrl(editingProduct.image) || PRODUCT_IMAGE_PLACEHOLDER}
                         alt="Preview"
                         className="w-full aspect-square object-cover rounded-lg bg-gray-100 dark:bg-gray-700 mb-4"
-                        onError={(e) => { e.currentTarget.src = '/product-1.png'; }}
+                        onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = PRODUCT_IMAGE_PLACEHOLDER; }}
                       />
                       <input
                         type="file"

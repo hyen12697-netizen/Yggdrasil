@@ -11,6 +11,7 @@ import { useWishlist } from '../context/WishlistContext';
 import { useNotification } from '../context/NotificationContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getProductReviews, createProductReview } from '../api';
+import { PRODUCT_IMAGE_PLACEHOLDER, resolveImageUrl } from '../api/imageUrl';
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -232,7 +233,7 @@ const ProductDetail = () => {
   const maxStock = product.stockQuantity ?? product.stock ?? 0;
   const inStock = product.isAvailable !== false && maxStock > 0;
   const isFavorited = isInWishlist(product.id);
-  const mainImageSrc = selectedImage || product.image || 'https://images.unsplash.com/photo-1592424001806-538421319246?auto=format&fit=crop&q=80&w=600';
+  const mainImageSrc = resolveImageUrl(selectedImage || product.image) || PRODUCT_IMAGE_PLACEHOLDER;
 
   const handleQuantity = (type) => {
     if (type === 'inc') {
@@ -392,7 +393,7 @@ const ProductDetail = () => {
                 className="w-full h-full object-cover mix-blend-multiply dark:mix-blend-normal"
                 onError={(e) => {
                   e.target.onerror = null;
-                  e.target.src = 'https://images.unsplash.com/photo-1592424001806-538421319246?auto=format&fit=crop&q=80&w=600';
+                  e.currentTarget.src = PRODUCT_IMAGE_PLACEHOLDER;
                 }}
               />
               {product.discount > 0 && (
@@ -414,12 +415,12 @@ const ProductDetail = () => {
                     }`}
                   >
                     <img
-                      src={imgUrl || 'https://images.unsplash.com/photo-1592424001806-538421319246?auto=format&fit=crop&q=80&w=600'}
+                      src={resolveImageUrl(imgUrl) || PRODUCT_IMAGE_PLACEHOLDER}
                       alt={`${product.name} ${i + 1}`}
                       className="w-full h-full object-cover opacity-85 hover:opacity-100 mix-blend-multiply dark:mix-blend-normal"
                       onError={(e) => {
                         e.target.onerror = null;
-                        e.target.src = 'https://images.unsplash.com/photo-1592424001806-538421319246?auto=format&fit=crop&q=80&w=600';
+                        e.currentTarget.src = PRODUCT_IMAGE_PLACEHOLDER;
                       }}
                     />
                   </button>
