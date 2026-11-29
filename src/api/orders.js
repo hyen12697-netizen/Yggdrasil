@@ -1,17 +1,28 @@
-import { apiRequest } from './client';
+import axiosClient, { BASE_URL } from './axiosClient';
 
-export const createOrder = (order) => apiRequest('/api/v1/order/check-out', {
-  method: 'POST',
-  body: order,
-});
+// Endpoint Order Controller trên Spring Boot nằm ở /api/order (không có prefix /v1)
+const ORDER_API_BASE = `${BASE_URL.replace(/\/?$/, '').replace(/\/+$/, '')}/order`;
 
-export const listMyOrders = () => apiRequest('/api/v1/order/my-orders');
+export const createOrder = async (orderPayload) => {
+  return await axiosClient.post(`${ORDER_API_BASE}/check-out`, orderPayload);
+};
 
-export const getMyOrder = (orderId) => apiRequest(
-  `/api/v1/order/my-orders/${encodeURIComponent(orderId)}`,
-);
+export const getMyOrders = async (userId) => {
+  const response = await axiosClient.get(
+      `${ORDER_API_BASE}/my-orders/${userId}/check-history`
+  );
 
-export const cancelMyOrder = (orderId) => apiRequest(
-  `/api/v1/order/my-orders/${encodeURIComponent(orderId)}/cancel`,
-  { method: 'PATCH' },
-);
+  const data = response?.data ?? response;
+
+  return typeof data === "string"
+      ? JSON.parse(data)
+      : data;
+};
+
+export const getOrderById = async (orderId) => {
+  return await axiosClient.get(`${ORDER_API_BASE}/my-orders/${orderId}`);
+};
+
+export const cancelOrder = async (orderId) => {
+  return await axiosClient.get(`${ORDER_API_BASE}/my-orders/${orderId}/cancel_order`);
+};

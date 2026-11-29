@@ -1,48 +1,91 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { listCategories } from '../api/products';
-import { useCatalogProducts } from '../hooks/useCatalogProducts';
-import { parentCategoryMap } from '../data/subcategoryMap';
+import { usePromotedProducts } from '../hooks/usePromotedProducts';
+import { subcategoryMap, subcategoryGroups, parentCategoryMap } from '../data/subcategoryMap';
 import ProductCard from '../components/ProductCard';
 import { ChevronRight, Filter, Home, LayoutGrid, AlertCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const categoryGroupSlugs = {
-  'phan-bon': ['phan-huu-co', 'phan-bon-vo-co', 'phan-bon-la-vi-sinh'],
-  'thuoc-bvv': ['thuoc-bao-ve-thuc-vat'],
+const slugify = (str) => {
+  if (!str) return '';
+  return String(str)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9 -]/g, '')
+    .replace(/\s+/g, '-');
 };
 
 const CategoryPage = () => {
   const { parentSlug, subSlug } = useParams();
   const [sortBy, setSortBy] = useState('Mới nhất');
-  const [pageIndex, setPageIndex] = useState(0);
-  const [categories, setCategories] = useState([]);
-  const [categoryError, setCategoryError] = useState('');
-  useEffect(() => {
-    listCategories().then(setCategories).catch((error) => setCategoryError(error.message || 'Không thể tải danh mục.'));
-  }, []);
+  
+  const products = usePromotedProducts();
 
-  const parentCategory = categories.find((category) => category.slug === parentSlug);
-  const currentSubcategory = categories.find((category) => category.slug === subSlug) || null;
-  const resolvedParentCategoryIds = parentCategory
-    ? [parentCategory.id]
-    : (categoryGroupSlugs[parentSlug] || [])
-      .map((slug) => categories.find((category) => category.slug === slug)?.id)
-      .filter((id) => id != null);
-  const parentCategoryName = parentCategory?.name || parentCategoryMap[parentSlug] || 'Danh mục';
-  const subcategoryName = currentSubcategory?.name || '';
-  const sort = sortBy === 'Giá tăng dần' ? ['price', 'asc'] : sortBy === 'Giá giảm dần' ? ['price', 'desc'] : ['createdAt', 'desc'];
-  const query = ({
-    ...(subSlug
-      ? (currentSubcategory ? { subcategoryId: currentSubcategory.id } : { categoryIds: [] })
-      : { categoryIds: resolvedParentCategoryIds }),
-    page: pageIndex,
-    size: 12,
-    sortBy: sort[0],
-    sortDir: sort[1],
-  });
-  const catalog = useCatalogProducts(query);
-  const filteredProducts = catalog.content;
+  // Find category names based on slug
+  const parentCategoryName = parentCategoryMap[parentSlug] || 'Danh mục';
+  const currentSubcategory = subSlug ? subcategoryMap[subSlug] : null;
+  const subcategoryName = currentSubcategory ? currentSubcategory.name : '';
+
+  // Filter products
+  const filteredProducts = useMemo(() => {
+    let result = products || [];
+    
+    if (subSlug) {
+      // Filter by subcategory
+      if (currentSubcategory) {
+        result = result.filter(p => {
+          const subCat = p.subcategory || p.subcategoryName || '';
+          return slugify(subCat) === subSlug || subCat === currentSubcategory.name;
+        });
+      }
+    } else if (parentSlug) {
+      // Filter by parent category using slugify
+      if (parentSlug === 'phan-bon') {
+        // Show all fertilizer products
+        const fertilizerSlugs = [
+          'phan-bon-huu-co',
+          'phan-bon-vo-co',
+          'phan-bon-la-vi-sinh',
+          'giai-phap-dac-biet',
+          'phan-bon'
+        ];
+        result = result.filter(p => {
+          const catName = p.categoryName || (p.category && p.category.name) || p.category || '';
+          const pSlug = slugify(catName);
+          return fertilizerSlugs.includes(pSlug) || pSlug.includes('phan-bon');
+        });
+      } else if (parentSlug === 'thuoc-bvv') {
+        result = result.filter(p => {
+          const catName = p.categoryName || (p.category && p.category.name) || p.category || '';
+          const pSlug = slugify(catName);
+          return pSlug.includes('thuoc') || pSlug.includes('bao-ve-thuc-vat');
+        });
+      } else if (parentSlug === 'hat-giong') {
+        result = result.filter(p => {
+          const catName = p.categoryName || (p.category && p.category.name) || p.category || '';
+          return slugify(catName).includes('hat-giong');
+        });
+      } else {
+        result = result.filter(p => {
+          const catName = p.categoryName || (p.category && p.category.name) || p.category || '';
+          return slugify(catName) === parentSlug;
+        });
+      }
+    }
+
+    // Apply sorting
+    if (sortBy === 'Giá tăng dần') {
+      result = [...result].sort((a, b) => a.price - b.price);
+    } else if (sortBy === 'Giá giảm dần') {
+      result = [...result].sort((a, b) => b.price - a.price);
+    } else if (sortBy === 'Mới nhất') {
+      // Sort new products first
+      result = [...result].sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+    }
+    return result;
+  }, [products, parentSlug, subSlug, currentSubcategory, sortBy]);
 
   return (
     <div className="bg-gray-50 dark:bg-gray-900 min-h-screen pb-16 pt-6 transition-colors duration-300">
