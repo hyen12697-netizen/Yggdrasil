@@ -245,7 +245,7 @@ const Home = () => {
                       }`}
                   >
                     {cat.name}
-                    <ChevronRight size={14} className={`transition-transform ${activeCategory === cat.name ? 'translate-x-1' : 'opacity-0 group-hover:opacity-100 group-hover:translate-x-1'}`} />
+                    <ChevronRight size={14} className={`transition-transform ${activeCategory === cat.id ? 'translate-x-1' : 'opacity-0 group-hover:opacity-100 group-hover:translate-x-1'}`} />
                   </button>
                 </li>
               ))}
@@ -328,6 +328,13 @@ const Home = () => {
               >
                 Xem tất cả sản phẩm
               </button>
+            </div>
+          )}
+          {catalog.totalPages > 1 && (
+            <div className="flex justify-center items-center gap-3 mt-6">
+              <button disabled={catalog.first} onClick={() => setPageIndex((page) => Math.max(0, page - 1))}>Previous</button>
+              <span>{catalog.page + 1} / {catalog.totalPages}</span>
+              <button disabled={catalog.last} onClick={() => setPageIndex((page) => page + 1)}>Next</button>
             </div>
           )}
         </div>

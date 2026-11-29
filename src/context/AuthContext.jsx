@@ -21,7 +21,44 @@ const refreshTokenStorage = {
 
 const AuthContext = createContext();
 
+// The auth hook is a stable API exported beside its provider.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);
+
+const mapApiUser = (apiUser) => {
+  if (!apiUser) return null;
+
+  const role = String(apiUser.role || 'CUSTOMER').toUpperCase();
+  return {
+    id: String(apiUser.id),
+    name: apiUser.fullName || apiUser.name || '',
+    email: apiUser.email || '',
+    phone: apiUser.phone || '',
+    role: role === 'STAFF' ? 'Staff' : ['MANAGER', 'ADMIN'].includes(role) ? 'Manager' : 'Customer',
+    avatar: apiUser.avatarUrl || apiUser.avatar || '',
+  };
+};
+
+const readSessionUser = () => {
+  try {
+    const saved = sessionStorage.getItem('yggdrasil_api_user');
+    return saved ? JSON.parse(saved) : null;
+  } catch {
+    return null;
+  }
+};
+
+const persistSession = (tokens, user) => {
+  sessionStorage.setItem('yggdrasil_access_token', tokens.accessToken);
+  if (tokens.refreshToken) sessionStorage.setItem('yggdrasil_refresh_token', tokens.refreshToken);
+  sessionStorage.setItem('yggdrasil_api_user', JSON.stringify(user));
+};
+
+const clearSession = () => {
+  sessionStorage.removeItem('yggdrasil_access_token');
+  sessionStorage.removeItem('yggdrasil_refresh_token');
+  sessionStorage.removeItem('yggdrasil_api_user');
+};
 
 export const AuthProvider = ({ children }) => {
   const { showNotification } = useNotification();

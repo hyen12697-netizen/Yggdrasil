@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { isDemoAuth } from '../config/authMode';
 import { Leaf, Eye, EyeOff } from 'lucide-react';
 import { useNotification } from '../context/NotificationContext';
 import { isValidEmail } from '../utils/validators';
@@ -9,6 +10,7 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { login } = useAuth();
   const { showNotification } = useNotification();
   const navigate = useNavigate();
@@ -49,6 +51,8 @@ const Login = () => {
       } else {
         navigate('/');
       }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -71,7 +75,7 @@ const Login = () => {
 
         <div className="p-6 md:p-8">
           {/* Quick Login Helper */}
-          <div className="mb-6 bg-blue-50 dark:bg-blue-900/30 p-4 rounded-xl border border-blue-100 dark:border-blue-800">
+          {isDemoAuth && <div className="mb-6 bg-blue-50 dark:bg-blue-900/30 p-4 rounded-xl border border-blue-100 dark:border-blue-800">
             <p className="text-xs font-semibold text-blue-800 dark:text-blue-300 mb-3 uppercase tracking-wider text-center">Tài khoản có sẵn</p>
             <div className="flex gap-2">
               <button
@@ -96,7 +100,7 @@ const Login = () => {
                 Manager
               </button>
             </div>
-          </div>
+          </div>}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>

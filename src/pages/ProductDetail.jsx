@@ -27,6 +27,12 @@ const ProductDetail = () => {
   const { showNotification } = useNotification();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const loading = loadedProductId !== id;
+  const mockReviews = useMemo(() => ([
+    { id: 1, author: "Customer", rating: 5, date: "10/05/2026", comment: "Product review." },
+    { id: 2, author: "Customer", rating: 4.8, date: "02/06/2026", comment: "Product review." },
+    { id: 3, author: "Customer", rating: 4.5, date: "18/06/2026", comment: "Product review." },
+  ]), []);
 
   const [detailProduct, setDetailProduct] = useState(null);
   const [productLoading, setProductLoading] = useState(true);

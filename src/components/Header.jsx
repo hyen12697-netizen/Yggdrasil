@@ -4,7 +4,7 @@ import { ShoppingCart, Heart, User, Search, LogOut, Bell, UserPlus, ChevronDown 
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
-import { usePromotedProducts } from '../hooks/usePromotedProducts';
+import { listProducts } from '../api/products';
 import { useSystemNotification } from '../context/SystemNotificationContext';
 import { getProducts as apiGetProducts } from '../api/products';
 import { normalizeProduct } from '../context/ProductContext';
@@ -24,7 +24,6 @@ const Header = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
-  const products = usePromotedProducts();
   const { activeNotifications, unreadCount, markAsRead } = useSystemNotification();
   const searchTimerRef = useRef(null);
   const searchReqIdRef = useRef(0);
@@ -34,6 +33,18 @@ const Header = () => {
       if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    const keyword = searchQuery.trim();
+    if (!keyword) return undefined;
+    let active = true;
+    const timer = setTimeout(() => {
+      listProducts({ keyword, page: 0, size: 5, sortBy: 'salesCount', sortDir: 'desc' })
+        .then((response) => { if (active) setSearchResults(response.content); })
+        .catch(() => { if (active) setSearchResults([]); });
+    }, 250);
+    return () => { active = false; clearTimeout(timer); };
+  }, [searchQuery]);
 
   const handleLogout = () => {
     logout();
