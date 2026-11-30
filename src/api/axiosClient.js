@@ -3,7 +3,7 @@ import axios from 'axios';
 // ─── Constants ────────────────────────────────────────────────────────────────
 const TOKEN_KEY = 'ygg_token';
 const REFRESH_KEY = 'ygg_refresh_token';
-export const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
+export const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://yggdrasil-q1gf.onrender.com/api/v1';
 
 // ─── Token helpers ────────────────────────────────────────────────────────────
 export const tokenStorage = {
@@ -52,7 +52,7 @@ const refreshAccessToken = async () => {
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      timeout: 15000,
+      timeout: 60000,
     }
   );
 
